@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Important Question 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blush:    #fce4ec;
+      --rose:     #f48fb1;
+      --crimson:  #c62828;
+      --velvet:   #880e4f;
+      --cream:    #fff9f9;
+      --gold:     #f9a825;
+      --text:     #4a0020;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Lora', Georgia, serif;
+      background: var(--cream);
+      color: var(--text);
+      cursor: default;
+    }
+
+    /* ── floating petals bg ── */
+    .petal-field {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -60px;
+      font-size: 1.4rem;
+      animation: fall linear infinite;
+      opacity: 0.5;
+      user-select: none;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* ── radial gradient overlay ── */
+    .bg-gradient {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%,   rgba(252,228,236,.85) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 50% at 20% 100%,  rgba(244,143,177,.3) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 85% 80%,   rgba(136,14,79,.15)  0%, transparent 70%),
+        linear-gradient(160deg, #fff5f7 0%, #ffe4ec 40%, #ffd0dc 100%);
+    }
+
+    /* ── grain texture ── */
+    .grain {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.04'/%3E%3C/svg%3E");
+      opacity: .4;
+    }
+
+    /* ── main card ── */
+    .card {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      gap: 0;
+    }
+
+    /* ── decorative top line ── */
+    .ornament {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(.7rem, 1.5vw, .9rem);
+      color: var(--velvet);
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      opacity: .7;
+      margin-bottom: .6rem;
+    }
+
+    /* ── headline ── */
+    .headline {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 700;
+      color: var(--velvet);
+      text-align: center;
+      line-height: 1.15;
+      text-shadow: 0 2px 24px rgba(136,14,79,.18);
+      margin-bottom: 1.5rem;
+      letter-spacing: -.01em;
+    }
+
+    /* ── gif wrapper ── */
+    .gif-stage {
+      position: relative;
+      width: clamp(220px, 36vw, 320px);
+      aspect-ratio: 1/1;
+      margin-bottom: 1.8rem;
+    }
+    .gif-stage::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(var(--rose), var(--gold), var(--crimson), var(--rose));
+      animation: spin 4s linear infinite;
+      z-index: -1;
+    }
+    .gif-stage::after {
+      content: '';
+      position: absolute; inset: -2px;
+      border-radius: 50%;
+      background: var(--cream);
+      z-index: -1;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .gif-stage img {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 4px solid white;
+      box-shadow: 0 8px 48px rgba(136,14,79,.22), 0 2px 12px rgba(0,0,0,.08);
+      transition: opacity .4s ease;
+    }
+    .gif-stage img.hidden { opacity: 0; position: absolute; top: 0; left: 0; }
+
+    /* ── sub-text ── */
+    .subtext {
+      font-style: italic;
+      font-size: clamp(.85rem, 1.8vw, 1rem);
+      color: var(--crimson);
+      opacity: .8;
+      margin-bottom: 2.2rem;
+      text-align: center;
+      max-width: 340px;
+    }
+
+    /* ── buttons ── */
+    .btn-row {
+      display: flex; gap: 1.4rem; flex-wrap: wrap; justify-content: center;
+      position: relative;
+    }
+
+    .btn {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: .75rem 2.4rem;
+      border: none; outline: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      letter-spacing: .04em;
+    }
+
+    /* YES — big, pulsing, irresistible */
+    .btn-yes {
+      background: linear-gradient(135deg, var(--crimson) 0%, var(--velvet) 100%);
+      color: #fff;
+      font-size: 1.55rem;
+      padding: .9rem 3rem;
+      box-shadow: 0 6px 32px rgba(198,40,40,.45), 0 0 0 0 rgba(198,40,40,.4);
+      animation: pulse-yes 1.8s ease-in-out infinite;
+    }
+    .btn-yes:hover {
+      transform: scale(1.07);
+      box-shadow: 0 10px 48px rgba(198,40,40,.55), 0 0 0 0 rgba(198,40,40,.4);
+    }
+    @keyframes pulse-yes {
+      0%, 100% { box-shadow: 0 6px 32px rgba(198,40,40,.45), 0 0 0 0 rgba(198,40,40,.35); }
+      50%       { box-shadow: 0 6px 32px rgba(198,40,40,.45), 0 0 0 12px rgba(198,40,40,0); }
+    }
+
+    /* NO — cowardly, escapist */
+    .btn-no {
+      background: #e0e0e0;
+      color: #999;
+      font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+      position: fixed; /* allows teleportation anywhere on screen */
+      transition: none; /* disable transition so it snaps away */
+      z-index: 20;
+    }
+    .btn-no:hover { background: #d6d6d6; }
+
+    /* ── success overlay ── */
+    .success-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #fff0f5 0%, #ffe4ec 50%, #ffd6e3 100%);
+      opacity: 0; pointer-events: none;
+      transition: opacity .6s ease;
+      padding: 2rem;
+      gap: 1rem;
+    }
+    .success-overlay.active {
+      opacity: 1; pointer-events: all;
+    }
+    .success-overlay .big-gif {
+      width: clamp(200px, 40vw, 300px);
+      border-radius: 24px;
+      box-shadow: 0 12px 48px rgba(136,14,79,.25);
+      border: 6px solid white;
+    }
+    .success-headline {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 700;
+      color: var(--velvet);
+      text-align: center;
+      text-shadow: 0 2px 20px rgba(136,14,79,.2);
+    }
+    .success-sub {
+      font-style: italic;
+      color: var(--crimson);
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      text-align: center;
+      max-width: 400px;
+    }
+    .heart-burst {
+      font-size: 2rem;
+      animation: hearts-float 2s ease-in-out infinite;
+      letter-spacing: .5rem;
+    }
+    @keyframes hearts-float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-gradient"></div>
+<div class="grain"></div>
+<div class="petal-field" id="petalField"></div>
+
+<!-- Main question card -->
+<div class="card" id="mainCard">
+  <div class="ornament">✦ a special question ✦</div>
+
+  <h1 class="headline">Will you be<br>my Valentine?</h1>
+
+  <div class="gif-stage">
+    <!-- State A: begging puppy — using a public giphy embed -->
+    <img
+      id="gifBegging"
+      src="https://media.giphy.com/media/5i7umUqAOYYEw/giphy.gif"
+      alt="Puppy begging with big eyes"
+    />
+  </div>
+
+  <p class="subtext">Look at those eyes. You wouldn't say no, would you?</p>
+
+  <div class="btn-row">
+    <button class="btn btn-yes" id="btnYes" onclick="onYes()">Yes! 💖</button>
+    <button class="btn btn-no"  id="btnNo"  >No</button>
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <img
+    class="big-gif"
+    src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif"
+    alt="Happy celebration"
+  />
+  <h2 class="success-headline">Yay!! 🎉</h2>
+  <div class="heart-burst">💕 💗 💕 💗 💕</div>
+  <p class="success-sub">I knew you'd say yes.<br>You've made me the happiest person alive 🥹</p>
+</div>
+
+<script>
+  /* ─── Floating petals ─── */
+  const petalField = document.getElementById('petalField');
+  const petalEmojis = ['🌸','🌹','💗','❤️','🌷','💕','✨','🥀','💖'];
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('span');
+    el.className = 'petal';
+    el.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    const left = Math.random() * 100;
+    const delay = Math.random() * 12;
+    const dur   = 7 + Math.random() * 8;
+    const size  = 0.8 + Math.random() * 1.0;
+    el.style.cssText = `left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;font-size:${size}rem;`;
+    petalField.appendChild(el);
+  }
+
+  /* ─── Position the "No" button on page load ─── */
+  const btnNo = document.getElementById('btnNo');
+
+  function placeNoButton() {
+    const pad = 80;
+    const maxX = window.innerWidth  - btnNo.offsetWidth  - pad;
+    const maxY = window.innerHeight - btnNo.offsetHeight - pad;
+    const x = pad + Math.random() * maxX;
+    const y = pad + Math.random() * maxY;
+    btnNo.style.left = x + 'px';
+    btnNo.style.top  = y + 'px';
+  }
+
+  // Initial placement after a tick (so offsetWidth is known)
+  requestAnimationFrame(placeNoButton);
+
+  // Escape on hover and on click
+  btnNo.addEventListener('mousemove', escapeNo);
+  btnNo.addEventListener('touchstart', escapeNo);
+  btnNo.addEventListener('click', escapeNo);
+
+  function escapeNo(e) {
+    e.preventDefault();
+    placeNoButton();
+  }
+
+  /* ─── "Yes" handler ─── */
+  function onYes() {
+    // Fireworks confetti!
+    const end = Date.now() + 3500;
+    const colors = ['#c62828','#880e4f','#f48fb1','#f9a825','#ffffff'];
+
+    (function frame() {
+      confetti({ particleCount: 7, angle: 60,  spread: 55, origin: { x: 0 }, colors });
+      confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+
+    // Burst from center
+    confetti({ particleCount: 120, spread: 90, origin: { y: 0.55 }, colors });
+
+    // Show success overlay
+    setTimeout(() => {
+      document.getElementById('successOverlay').classList.add('active');
+      // More confetti after overlay appears
+      setTimeout(() => {
+        confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors, shapes: ['heart'] });
+      }, 400);
+    }, 200);
+  }
+
+  /* ─── Reposition on resize ─── */
+  window.addEventListener('resize', placeNoButton);
+</script>
+</body>
+</html>
